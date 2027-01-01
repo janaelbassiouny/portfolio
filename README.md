@@ -119,6 +119,13 @@ other items are still decisions for Jana.
 6. **Test on your own phone** using the real address, once from the LinkedIn
    app and once from the resume PDF.
 
+## Google Search Console
+
+The site is verified in Google Search Console under Jana's Google account.
+`google61552e2ed1fcf554.html` is Google's ownership file: do not delete or edit
+it, or verification is lost. `sitemap.xml` is submitted there. Update its
+`lastmod` date when the page changes in a meaningful way.
+
 ## Fonts
 
 Newsreader, IBM Plex Sans and IBM Plex Mono load from Google Fonts. All three
