@@ -104,9 +104,9 @@ other items are still decisions for Jana.
 1. **Approve the content.** Read every project description against your own
    records. The open questions are listed in `Verification-Report.md`.
 2. **Approve the photo, GPA and profile links** that appear on the page.
-3. **Decide about search engines.** `index.html` currently contains
-   `<meta name="robots" content="noindex">` so a preview cannot be indexed.
-   Remove that line from `src/index.src.html` if you want the site searchable.
+3. **Search engines.** The page is open to search engines. To hide it again, add
+   `<meta name="robots" content="noindex">` to the `<head>` in
+   `src/index.src.html` and rebuild.
 4. **Set the link-preview address.** LinkedIn needs full addresses. In
    `src/index.src.html` change `og:image` to the complete URL of
    `assets/img/share-card.jpg` and add
