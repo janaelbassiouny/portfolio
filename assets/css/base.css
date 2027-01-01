@@ -1,0 +1,325 @@
+/* ------------------------------------------------------------------
+   Tokens, reset, type and shared components.
+   Layout idea: an engineering notebook. Ivory pages carry the writing,
+   slate bands carry the instruments, teal marks what is verified.
+------------------------------------------------------------------- */
+/* Fallback faces sized to match the web fonts, so text barely moves when they load. */
+@font-face { font-family: "Newsreader Fallback"; src: local("Georgia"); size-adjust: 93%; }
+@font-face { font-family: "Plex Sans Fallback"; src: local("Arial"), local("Helvetica Neue"); size-adjust: 102%; }
+@font-face { font-family: "Plex Mono Fallback"; src: local("Consolas"); size-adjust: 109%; }
+
+:root {
+  color-scheme: light;
+
+  --paper: #f4f0e6;
+  --paper-2: #ece7d9;
+  --card: #fbf9f3;
+  --ink: #18222b;
+  --ink-2: #3d4a55;
+  --ink-3: #56626c;
+  --rule: #cfc8b8;
+  --rule-soft: #e0dacb;
+  --teal: #0e6f6b;
+  --teal-2: #1a8f88;
+  --teal-wash: #d9e8e3;
+  --amber: #96590a;
+  --amber-wash: #f3e3c3;
+  --red: #a63d2f;
+  --red-wash: #f2d9d2;
+  --slate: #16222b;
+  --slate-2: #1e2d38;
+
+  /* Contextual tokens. Bands override these, components only read them. */
+  --bg: var(--paper);
+  --surface: var(--card);
+  --fg: var(--ink);
+  --fg-2: var(--ink-2);
+  --muted: var(--ink-3);
+  --line: var(--rule);
+  --line-soft: var(--rule-soft);
+  --accent: var(--teal);
+  --accent-wash: var(--teal-wash);
+  --warn: var(--amber);
+  --warn-wash: var(--amber-wash);
+  --bad: var(--red);
+  --bad-wash: var(--red-wash);
+
+  --serif: "Newsreader", "Newsreader Fallback", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: "IBM Plex Sans", "Plex Sans Fallback", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", "Plex Mono Fallback", ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+
+  --fs-display: clamp(3.1rem, 8.6vw, 7.4rem);
+  --fs-h2: clamp(2rem, 4.6vw, 3.6rem);
+  --fs-h3: clamp(1.3rem, 2vw, 1.6rem);
+  --fs-lede: clamp(1.15rem, 1.7vw, 1.4rem);
+  --fs-body: 1.0625rem;
+  --fs-small: 0.9375rem;
+  --fs-mono: 0.78rem;
+
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+  --wrap: 78rem;
+  --section: clamp(4.5rem, 10vw, 9rem);
+  --radius: 6px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.band-slate {
+  color-scheme: dark;
+  --bg: var(--slate);
+  --surface: var(--slate-2);
+  --fg: #ede8db;
+  --fg-2: #cfd6d6;
+  --muted: #9fb0ba;
+  --line: #3a4c59;
+  --line-soft: #2a3a46;
+  --accent: #5ec4b8;
+  --accent-wash: #1d3a3f;
+  --warn: #e2b25c;
+  --warn-wash: #3b3220;
+  --bad: #e3806e;
+  --bad-wash: #3d2622;
+}
+
+.band-tint {
+  --bg: #e9efe9;
+  --line: #c4cdc4;
+  --line-soft: #d6ddd5;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 4.5rem;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img, svg { max-width: 100%; display: block; }
+svg.art { width: 100%; height: auto; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+
+h1, h2, h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: var(--fs-h3); line-height: 1.2; letter-spacing: -0.005em; }
+p { text-wrap: pretty; }
+em { font-family: var(--serif); font-style: italic; font-size: 1.06em; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+::selection { background: var(--teal); color: #fff; }
+
+.wrap {
+  width: min(100% - 2 * var(--gutter), var(--wrap));
+  margin-inline: auto;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: var(--fs-mono);
+  border-radius: var(--radius);
+}
+.skip-link:focus { top: 1rem; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Mono labels */
+.label {
+  font-family: var(--mono);
+  font-size: var(--fs-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Status pill: one per project, states the real development status */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.28em 0.75em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: var(--fs-mono);
+  letter-spacing: 0.04em;
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+.pill::before {
+  content: "";
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.pill--done { border-color: var(--accent); color: var(--accent); }
+.pill--done::before { background: var(--accent); }
+.pill--dev { border-color: var(--warn); color: var(--warn); }
+.pill--dev::before { background: none; box-shadow: inset 0 0 0 1.5px var(--warn); }
+.pill--draft::before { background: none; box-shadow: inset 0 0 0 1.5px var(--muted); }
+
+/* Technology list */
+.tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.5rem;
+}
+.tech li {
+  padding: 0.2em 0.6em;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: var(--fs-mono);
+  color: var(--fg-2);
+}
+
+/* Figure frame */
+.fig {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.fig-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: var(--fs-mono);
+  color: var(--muted);
+}
+.fig-bar .fig-id { letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-2); }
+.fig-body { padding: clamp(0.9rem, 2.4vw, 1.6rem); }
+.fig-body > * { min-width: 0; }
+.fig-note {
+  padding: 0.7rem 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.concept {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.18em 0.6em;
+  border: 1px dashed var(--muted);
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+
+/* Small controls inside demonstrations */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+.btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: var(--fs-mono);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 0.18s, border-color 0.18s, color 0.18s;
+}
+.btn:hover { border-color: var(--fg); }
+.btn[aria-pressed="true"] {
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
+}
+
+.scroll-x {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+.scroll-x > svg { min-width: 40rem; }
+.scroll-x--md > svg { min-width: 30rem; }
+.scroll-x--sm > svg { min-width: 23rem; }
+.scroll-hint {
+  margin-bottom: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.link:hover { text-decoration-thickness: 2px; }
+
+@media print {
+  .site-header, .intro, .controls { display: none !important; }
+}
+
+@media (max-width: 26rem) {
+  .pill { white-space: normal; border-radius: 0.9rem; }
+}
+
+@media (pointer: coarse) {
+  .btn { min-height: 2.75rem; padding-inline: 1rem; }
+}

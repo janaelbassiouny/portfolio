@@ -1,0 +1,184 @@
+/* ------------------------------------------------------------------
+   Motion. Every rule here is scoped to html.motion, which main.js adds
+   only when the visitor has not asked for reduced motion and has not
+   switched motion off. Without it the page is complete and static.
+   Figures animate only while on screen (.live).
+------------------------------------------------------------------- */
+
+html.motion { scroll-behavior: smooth; }
+
+/* Scroll reveal */
+html.motion .reveal {
+  opacity: 0;
+  transform: translateY(1.1rem);
+  transition: opacity 0.75s var(--ease), transform 0.75s var(--ease);
+}
+html.motion .reveal.in { opacity: 1; transform: none; }
+
+/* Introduction */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background-color: var(--paper);
+  background-image: radial-gradient(circle at 1px 1px, rgba(24, 34, 43, 0.085) 1px, transparent 0);
+  background-size: 22px 22px;
+  transition: opacity 0.6s var(--ease), visibility 0s linear 0.6s;
+}
+.intro[hidden] { display: none; }
+.intro.out { opacity: 0; visibility: hidden; pointer-events: none; }
+.intro-card { position: relative; padding-inline: 1.5rem; text-align: center; }
+.intro-name {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(2.5rem, 9vw, 6.6rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  opacity: 0;
+  animation: intro-up 0.9s var(--ease) 0.5s forwards;
+}
+.intro-name em { font-size: 1em; }
+.intro-role {
+  margin-top: 1.3rem;
+  font-family: var(--mono);
+  font-size: clamp(0.66rem, 1.5vw, 0.9rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  opacity: 0;
+  animation: intro-up 0.8s var(--ease) 1s forwards;
+}
+.intro-role span { color: var(--teal); }
+.intro-lines { position: absolute; inset: 0; pointer-events: none; }
+.intro-lines i {
+  position: absolute;
+  left: 0;
+  top: calc(50% + var(--y));
+  width: var(--w);
+  height: 1px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: intro-line 1.1s var(--ease) forwards;
+}
+.intro-lines i.r { left: auto; right: 0; transform-origin: right; }
+.intro-lines i::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--teal);
+  border-radius: 50%;
+  background: var(--paper);
+}
+.intro-lines i.r::after { right: auto; left: -4px; }
+.intro-lines i:nth-child(2) { animation-delay: 0.1s; }
+.intro-lines i:nth-child(3) { animation-delay: 0.2s; }
+.intro-lines i:nth-child(4) { animation-delay: 0.2s; }
+.intro-lines i:nth-child(5) { animation-delay: 0.1s; }
+.intro-skip { position: absolute; right: var(--gutter); bottom: clamp(1.25rem, 4vh, 2.5rem); background: var(--paper); }
+
+@keyframes intro-up { from { opacity: 0; transform: translateY(0.6em); } to { opacity: 1; transform: none; } }
+@keyframes intro-line { to { transform: scaleX(1); } }
+
+/* Travelling pulses on circuit traces, packets and radio hops */
+@keyframes run { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+
+.hero-figure .pulse { opacity: 0; }
+html.motion .hero-figure.live .pulse { opacity: 1; animation: run 4.2s linear infinite; }
+html.motion .hero-figure.live .pulse-1 { animation-delay: -0.5s; }
+html.motion .hero-figure.live .pulse-2 { animation-delay: -1.6s; }
+html.motion .hero-figure.live .pulse-3 { animation-delay: -2.7s; }
+html.motion .hero-figure.live .pulse-4 { animation-delay: -2.1s; }
+html.motion .hero-figure.live .pulse-5 { animation-delay: -3.3s; }
+html.motion .hero-figure.live .pulse-6 { animation-delay: -1.1s; }
+html.motion .hero-figure.live .pulse-7 { animation-delay: -3.8s; }
+
+/* 01 pipeline: a token travels each connector in turn */
+html.motion .pipe-fig.live .pipe-step:not(:last-child)::after {
+  background: linear-gradient(90deg, var(--fg) 0 40%, var(--teal-2) 40% 60%, var(--fg) 60% 100%);
+  background-size: 300% 100%;
+  animation: pipe-run 3.6s linear infinite;
+}
+html.motion .pipe-fig.live .pipe-step:nth-child(2)::after { animation-delay: 1.2s; }
+html.motion .pipe-fig.live .pipe-step:nth-child(3)::after { animation-delay: 2.4s; }
+@keyframes pipe-run { 0% { background-position: 150% 0; } 34%, 100% { background-position: 0% 0; } }
+
+/* 04 signal flow between panels */
+html.motion .fpga.live .fpga-flow span { background-size: 18px 100%; animation: flow-x 0.9s linear infinite; }
+@keyframes flow-x { to { background-position: 18px 0; } }
+@media (max-width: 58rem) {
+  html.motion .fpga.live .fpga-flow span { background-size: 100% 18px; animation-name: flow-y; }
+}
+@keyframes flow-y { to { background-position: 0 18px; } }
+
+/* 06 packets */
+html.motion .net.live[data-path="permit"] .pkt-permit { opacity: 1; animation: run 3.6s linear infinite; }
+html.motion .net.live[data-path="deny"] .pkt-deny { opacity: 1; animation: run-stop 2.8s ease-out infinite; }
+html.motion .net.live[data-path="deny"] .blocked { animation: blocked 2.8s ease-out infinite; }
+@keyframes run-stop { 0% { stroke-dashoffset: 0; opacity: 1; } 62% { stroke-dashoffset: -96; opacity: 1; } 78%, 100% { stroke-dashoffset: -96; opacity: 0; } }
+@keyframes blocked { 0%, 55% { opacity: 0.15; } 64%, 90% { opacity: 1; } 100% { opacity: 0.15; } }
+
+/* 07 sensor ripples and hops */
+html.motion .wsn.live .ripple { animation: ripple 3.2s ease-out infinite; }
+html.motion .wsn.live .ripple-2 { animation-delay: -0.4s; }
+html.motion .wsn.live .ripple-4 { animation-delay: -1.3s; }
+html.motion .wsn.live .ripple-5 { animation-delay: -2.2s; }
+html.motion .wsn.live .ripple-6 { animation-delay: -0.9s; }
+html.motion .wsn.live .ripple-7 { animation-delay: -1.8s; }
+html.motion .wsn.live .ripple-8 { animation-delay: -2.7s; }
+html.motion .wsn.live .ripple-hot { animation-duration: 1.6s; }
+@keyframes ripple { from { transform: scale(1); opacity: 0.7; } to { transform: scale(3.4); opacity: 0; } }
+html.motion .wsn.live .hop { opacity: 1; animation: run 2.8s linear infinite; }
+html.motion .wsn.live .hop-2 { animation-delay: -0.7s; }
+html.motion .wsn.live .hop-4 { animation-delay: -1.5s; }
+html.motion .wsn.live .hop-6 { animation-delay: -1.1s; }
+html.motion .wsn.live .hop-8 { animation-delay: -2.1s; }
+html.motion .wsn.live .hop-hot { animation-duration: 1.7s; }
+html.motion .wsn.live .hop-5 { animation-delay: -0.55s; }
+html.motion .wsn.live .hop-7 { animation-delay: -1.1s; }
+
+/* 08 scan line and carry ripple */
+html.motion .sig.live .scan { opacity: 0.75; animation: scan 9s linear infinite; }
+@keyframes scan { from { transform: translateX(0); } to { transform: translateX(640px); } }
+html.motion .adder.live .cy { animation: carry 3.3s var(--ease) infinite; }
+html.motion .adder.live .cy2 { animation-delay: 0.55s; }
+html.motion .adder.live .cy3 { animation-delay: 1.1s; }
+@keyframes carry { 0%, 8% { opacity: 0.25; } 18%, 55% { opacity: 1; } 75%, 100% { opacity: 0.25; } }
+
+/* 09 traversal and heap removal order */
+html.motion .sys-list.live .nd-box { animation: visit 4s linear infinite; }
+html.motion .sys-list.live .nd1 .nd-box { animation-delay: 0.8s; }
+html.motion .sys-list.live .nd2 .nd-box { animation-delay: 1.6s; }
+html.motion .sys-list.live .nd3 .nd-box { animation-delay: 2.4s; }
+@keyframes visit { 0%, 4% { fill: #fbf9f3; stroke: #18222b; } 6%, 20% { fill: #d9e8e3; stroke: #0e6f6b; } 24%, 100% { fill: #fbf9f3; stroke: #18222b; } }
+html.motion .sys-heap.live .hp .hp-dot { animation: pop 7.2s linear infinite; }
+html.motion .sys-heap.live .hp-r1 .hp-dot { animation-delay: 0.7s; }
+html.motion .sys-heap.live .hp-r2 .hp-dot { animation-delay: 1.4s; }
+html.motion .sys-heap.live .hp-r3 .hp-dot { animation-delay: 2.1s; }
+html.motion .sys-heap.live .hp-r4 .hp-dot { animation-delay: 2.8s; }
+html.motion .sys-heap.live .hp-r5 .hp-dot { animation-delay: 3.5s; }
+html.motion .sys-heap.live .hp-r6 .hp-dot { animation-delay: 4.2s; }
+html.motion .sys-heap.live .hp-r7 .hp-dot { animation-delay: 4.9s; }
+html.motion .sys-heap.live .hp-r8 .hp-dot { animation-delay: 5.6s; }
+@keyframes pop { 0%, 1% { fill: #fbf9f3; stroke: #18222b; } 2%, 9% { fill: #d9e8e3; stroke: #0e6f6b; } 11%, 100% { fill: #fbf9f3; stroke: #18222b; } }
+
+/* 02 decision path and 03 processing rail */
+html.motion .ag.live[data-case="a"] .ag-pkt-a,
+html.motion .ag.live[data-case="b"] .ag-pkt-b,
+html.motion .ag.live[data-case="c"] .ag-pkt-c { opacity: 1; animation: run-stop 3s ease-in-out infinite; }
+html.motion .fd-rail.live .fd-pkt { opacity: 1; animation: run 6s linear infinite; }
+
+/* Belt and braces: honor the system setting even if a script misbehaves. */
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion) *, html:not(.motion) *::before, html:not(.motion) *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
